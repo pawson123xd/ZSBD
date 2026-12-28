@@ -1,0 +1,22 @@
+SELECT
+    e.last_name AS nazwisko,
+    p.product_name AS nazwa_produktu,
+    COUNT(*) OVER (
+        PARTITION BY s.product_id, CAST(s.sale_date AS DATE)
+    ) AS liczba_transakcji,
+    SUM(s.quantity * s.price) OVER (
+        PARTITION BY s.product_id, CAST(s.sale_date AS DATE)
+    ) AS suma_zaplacona,
+    lag(s.price) over(
+        PARTITION BY s.product_id
+        ORDER BY s.sale_date, s.sale_id
+    ) AS poprzednia_cena,
+        lead(s.price) over(
+        PARTITION BY s.product_id
+        ORDER BY s.sale_date, s.sale_id
+    ) AS poprzednia_cena
+FROM sales s
+JOIN employees e
+    ON s.employee_id = e.employee_id
+JOIN products p
+    ON s.product_id = p.product_id;
