@@ -1,0 +1,6 @@
+SELECT
+    e.first_name,
+    e.last_name,
+    e.salary,
+    RANK() OVER (ORDER BY e.salary DESC) AS ranking
+FROM employees e;
