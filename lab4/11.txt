@@ -1,0 +1,9 @@
+SELECT
+    e.first_name,
+    e.last_name,
+    j.job_id
+FROM sales s
+JOIN employees e
+    ON s.employee_id = e.employee_id
+JOIN jobs j
+    ON e.job_id = j.job_id
