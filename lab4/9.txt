@@ -1,0 +1,21 @@
+
+SELECT
+    p.product_name AS nazwa_produktu,
+    p.product_category,
+        RANK() OVER (
+        PARTITION BY p.product_category
+        ORDER BY s.price DESC
+    ) AS ranking_cen,
+
+    ROW_NUMBER() OVER (
+        PARTITION BY p.product_category
+        ORDER BY s.price DESC
+    ) AS numer_wiersza,
+
+    DENSE_RANK() OVER (
+        PARTITION BY p.product_category
+        ORDER BY s.price DESC
+    ) AS ranking_dense
+FROM sales s
+JOIN products p
+    ON s.product_id = p.product_id
