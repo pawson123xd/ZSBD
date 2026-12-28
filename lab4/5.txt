@@ -1,0 +1,19 @@
+SELECT
+    p.product_name AS nazwa_produktu,
+    s.price AS cena_produktu,
+
+    SUM(s.quantity * s.price) OVER (
+        PARTITION BY TRUNC(s.sale_date, 'MM')
+    ) AS suma_calkowita_miesiaca,
+
+    SUM(s.quantity * s.price) OVER (
+        PARTITION BY
+            s.product_id,
+            TRUNC(s.sale_date, 'MM')
+        ORDER BY s.sale_date, s.sale_id
+        ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+    ) AS suma_zaplacona
+
+FROM sales s
+JOIN products p
+    ON s.product_id = p.product_id;
