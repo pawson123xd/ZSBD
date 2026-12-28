@@ -1,0 +1,10 @@
+SELECT
+    p.product_name AS nazwa_produktu,
+    AVG(s.price) OVER (
+        PARTITION BY p.product_id
+        ORDER BY s.sale_date
+        ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING
+    ) AS srednia_kroczaca
+FROM sales s
+JOIN products p
+    ON s.product_id = p.product_id
