@@ -1,19 +1,12 @@
-SELECT
-    p.product_name AS nazwa_produktu,
-    s.price AS cena_produktu,
+select s22.price,s23.price,p.product_name,p.product_category,s23.price - s22.price AS roznica_cen
+from sales s22
+JOIN sales s23
+    ON s22.product_id = s23.product_id
+    AND TO_CHAR(s22.sale_date, 'MM-DD') =
+        TO_CHAR(s23.sale_date, 'MM-DD')
 
-    SUM(s.quantity * s.price) OVER (
-        PARTITION BY TRUNC(s.sale_date, 'MM')
-    ) AS suma_calkowita_miesiaca,
-
-    SUM(s.quantity * s.price) OVER (
-        PARTITION BY
-            s.product_id,
-            TRUNC(s.sale_date, 'MM')
-        ORDER BY s.sale_date, s.sale_id
-        ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
-    ) AS suma_zaplacona
-
-FROM sales s
 JOIN products p
-    ON s.product_id = p.product_id;
+    ON s22.product_id = p.product_id
+
+WHERE EXTRACT(YEAR FROM s22.sale_date) = 2022
+  AND EXTRACT(YEAR FROM s23.sale_date) = 2023;
