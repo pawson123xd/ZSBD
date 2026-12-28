@@ -1,0 +1,15 @@
+select p.product_category,p.product_name,s.price, MIN(s.price) over(
+    PARTITION BY p.product_category
+) as cenę_minimalną ,
+max(s.price) over(
+    PARTITION BY p.product_category
+) as cenę_minimalną ,
+(max(s.price) over(
+    PARTITION BY p.product_category
+) -
+min(s.price) over(
+    PARTITION BY p.product_category
+)) as różnicę_cenowa
+from sales s
+JOIN products p
+    ON s.product_id = p.product_id
