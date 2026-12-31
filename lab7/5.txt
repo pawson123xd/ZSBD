@@ -1,0 +1,42 @@
+CREATE OR REPLACE FUNCTION pesel_data (
+    p_pesel IN VARCHAR2
+)
+RETURN DATE
+IS
+    v_rok VARCHAR2(4);
+    v_miesiac NUMBER;
+    v_dzien VARCHAR2(2);
+BEGIN
+    v_miesiac := TO_NUMBER(SUBSTR(p_pesel, 3, 2));
+
+    IF v_miesiac BETWEEN 1 AND 12 THEN
+        v_rok := '19' || SUBSTR(p_pesel, 1, 2);
+
+    ELSIF v_miesiac BETWEEN 21 AND 32 THEN
+        v_rok := '20' || SUBSTR(p_pesel, 1, 2);
+        v_miesiac := v_miesiac - 20;
+
+    ELSIF v_miesiac BETWEEN 41 AND 52 THEN
+        v_rok := '21' || SUBSTR(p_pesel, 1, 2);
+        v_miesiac := v_miesiac - 40;
+
+    ELSIF v_miesiac BETWEEN 61 AND 72 THEN
+        v_rok := '22' || SUBSTR(p_pesel, 1, 2);
+        v_miesiac := v_miesiac - 60;
+
+    ELSIF v_miesiac BETWEEN 81 AND 92 THEN
+        v_rok := '18' || SUBSTR(p_pesel, 1, 2);
+        v_miesiac := v_miesiac - 80;
+
+    ELSE
+        RAISE_APPLICATION_ERROR(-20001, 'Nieprawidłowy miesiąc PESEL');
+    END IF;
+
+    v_dzien := SUBSTR(p_pesel, 5, 2);
+
+    RETURN TO_DATE(
+        v_rok || LPAD(v_miesiac, 2, '0') || v_dzien,
+        'YYYYMMDD'
+    );
+END;
+/
