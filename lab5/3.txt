@@ -1,0 +1,12 @@
+CREATE TABLE nowa (
+    liczba VARCHAR2(10)
+);
+SET SERVEROUTPUT ON;
+
+BEGIN
+    for i in 1..10 loop
+        IF i NOT IN (4, 6) THEN
+        insert into nowa(liczba) values(i);
+        end if;
+    END loop;
+END;
