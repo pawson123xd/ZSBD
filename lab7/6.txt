@@ -1,0 +1,34 @@
+CREATE OR REPLACE FUNCTION kraj (
+    p_kraj IN countries.country_name%TYPE
+) RETURN VARCHAR2
+IS
+    v_liczba_pracownikow NUMBER;
+    v_liczba_departamentow NUMBER;
+    v_liczba_krajow NUMBER;
+BEGIN
+    SELECT COUNT(*)
+    INTO v_liczba_krajow
+    FROM countries
+    WHERE country_name = p_kraj;
+
+    IF v_liczba_krajow = 0 THEN
+        RAISE_APPLICATION_ERROR(-20001, 'Podany kraj nie istnieje.');
+    END IF;
+    SELECT COUNT(*)
+    INTO v_liczba_pracownikow
+    FROM employees e
+    JOIN departments d ON e.department_id = d.department_id
+    JOIN locations l ON d.location_id = l.location_id
+    JOIN countries c ON l.country_id = c.country_id
+    WHERE c.country_name = p_kraj;
+    SELECT COUNT(*)
+    INTO v_liczba_departamentow
+    FROM departments d
+    JOIN locations l ON d.location_id = l.location_id
+    JOIN countries c ON l.country_id = c.country_id
+    WHERE c.country_name = p_kraj;
+
+    RETURN 'Pracownicy: ' || v_liczba_pracownikow ||
+           ', Departamenty: ' || v_liczba_departamentow;
+END;
+/
