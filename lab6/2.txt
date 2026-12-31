@@ -1,0 +1,36 @@
+SET SERVEROUTPUT ON;
+
+CREATE OR REPLACE PROCEDURE aktualizuj_job (
+    p_job_id    IN jobs.job_id%TYPE,
+    p_job_title IN jobs.job_title%TYPE
+)
+AS
+BEGIN
+    UPDATE jobs
+    SET job_title = p_job_title
+    WHERE job_id = p_job_id;
+
+    IF SQL%ROWCOUNT = 0 THEN
+        DBMS_OUTPUT.PUT_LINE('Nie znaleziono takiego JOB_ID.');
+        ROLLBACK;
+    ELSE
+        DBMS_OUTPUT.PUT_LINE('Zaktualizowano rekord.');
+        COMMIT;
+    END IF;
+
+EXCEPTION
+    WHEN DUP_VAL_ON_INDEX THEN
+        DBMS_OUTPUT.PUT_LINE('Błąd: Naruszono unikalność danych.');
+        ROLLBACK;
+
+    WHEN VALUE_ERROR THEN
+        DBMS_OUTPUT.PUT_LINE('Błąd: Nieprawidłowa wartość.');
+        ROLLBACK;
+
+    WHEN OTHERS THEN
+        DBMS_OUTPUT.PUT_LINE(
+            'Błąd (' || SQLCODE || '): ' || SQLERRM
+        );
+        ROLLBACK;
+END;
+/
