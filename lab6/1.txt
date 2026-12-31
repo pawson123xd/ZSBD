@@ -1,0 +1,22 @@
+SET SERVEROUTPUT ON;
+ 
+CREATE OR REPLACE PROCEDURE dodaj_job (
+    p_job_id    IN jobs.job_id%TYPE,
+    p_job_title IN jobs.job_title%TYPE
+)
+AS
+BEGIN
+    INSERT INTO jobs (job_id, job_title)
+    VALUES (p_job_id, p_job_title);
+    DBMS_OUTPUT.PUT_LINE('Dodano wiersz: ' || p_job_id);
+    COMMIT;
+ 
+EXCEPTION
+    WHEN DUP_VAL_ON_INDEX THEN
+        DBMS_OUTPUT.PUT_LINE('Błąd: Takie JOB_ID już istnieje w tabeli.');
+        ROLLBACK;
+    WHEN OTHERS THEN
+        DBMS_OUTPUT.PUT_LINE('Błąd (' || SQLCODE || '): ' || SQLERRM);
+        ROLLBACK;
+END;
+/
