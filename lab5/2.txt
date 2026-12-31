@@ -1,0 +1,13 @@
+
+SET SERVEROUTPUT ON;
+
+DECLARE
+   numer_max departments.department_id%type;
+   nowego_departamentu departments.department_name%type := 'EDUCATION';
+BEGIN
+    select Max(d.department_id)
+    INTO  numer_max 
+    from departments d;
+    insert into departments(department_id,department_name,manager_id,location_id) values(numer_max+10,nowego_departamentu,1,1000);
+    update departments set location_id =1000 where department_id=numer_max+10;
+END;
