@@ -1,0 +1,57 @@
+
+SET SERVEROUTPUT ON;
+
+CREATE OR REPLACE PROCEDURE przenies_pracownika (
+    p_employee_id IN employees.employee_id%TYPE,
+    p_new_department_id IN employees.department_id%TYPE
+)
+AS
+    v_liczba NUMBER;
+
+    pracownik_nie_istnieje EXCEPTION;
+    departament_nie_istnieje EXCEPTION;
+
+BEGIN
+    -- Sprawdzenie pracownika
+    SELECT COUNT(*)
+    INTO v_liczba
+    FROM employees
+    WHERE employee_id = p_employee_id;
+
+    IF v_liczba = 0 THEN
+        RAISE pracownik_nie_istnieje;
+    END IF;
+
+    -- Sprawdzenie departamentu
+    SELECT COUNT(*)
+    INTO v_liczba
+    FROM departments
+    WHERE department_id = p_new_department_id;
+
+    IF v_liczba = 0 THEN
+        RAISE departament_nie_istnieje;
+    END IF;
+
+    -- Przeniesienie pracownika
+    UPDATE employees
+    SET department_id = p_new_department_id
+    WHERE employee_id = p_employee_id;
+
+    DBMS_OUTPUT.PUT_LINE('Przeniesiono pracownika.');
+
+    COMMIT;
+
+EXCEPTION
+    WHEN pracownik_nie_istnieje THEN
+        DBMS_OUTPUT.PUT_LINE('Błąd: Pracownik nie istnieje.');
+        ROLLBACK;
+
+    WHEN departament_nie_istnieje THEN
+        DBMS_OUTPUT.PUT_LINE('Błąd: Departament nie istnieje.');
+        ROLLBACK;
+
+    WHEN OTHERS THEN
+        DBMS_OUTPUT.PUT_LINE('Błąd: ' || SQLERRM);
+        ROLLBACK;
+END;
+/
