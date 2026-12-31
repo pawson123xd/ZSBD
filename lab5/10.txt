@@ -1,0 +1,41 @@
+
+CREATE TABLE STATYSTYKI_MENEDZEROW (
+    manager_id NUMBER PRIMARY KEY,
+    COUNT_employee_id NUMBER,
+    difference_salary NUMBER
+);
+SET SERVEROUTPUT ON;
+
+BEGIN
+    FOR v_manager IN (
+        SELECT
+            e.manager_id,
+            COUNT(e.employee_id) AS liczba_pracownikow,
+            MAX(e.salary) - MIN(e.salary) AS roznica
+        FROM employees e
+        WHERE e.manager_id IS NOT NULL
+        GROUP BY e.manager_id
+    )
+    LOOP
+        DBMS_OUTPUT.PUT_LINE(
+            'Manager ID: ' || v_manager.manager_id ||
+            ' - Number of employees: ' ||
+            v_manager.liczba_pracownikow ||
+            ' - Różnica zarobków: ' || v_manager.roznica
+        );
+
+        INSERT INTO STATYSTYKI_MENEDZEROW (
+            manager_id,
+            COUNT_employee_id,
+            difference_salary
+        )
+        VALUES (
+            v_manager.manager_id,
+            v_manager.liczba_pracownikow,
+            v_manager.roznica
+        );
+    END LOOP;
+
+    COMMIT;
+END;
+/
