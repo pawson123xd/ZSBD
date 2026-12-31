@@ -1,0 +1,43 @@
+SET SERVEROUTPUT ON;
+
+CREATE OR REPLACE PROCEDURE srednia_zarobkow (
+    v_department_id IN employees.department_id%TYPE,
+    v_procent IN NUMBER DEFAULT 25
+)
+AS
+BEGIN
+    FOR v_i IN (
+        SELECT
+            e.employee_id,
+            e.salary,
+            j.max_salary
+        FROM employees e
+        INNER JOIN jobs j ON e.job_id = j.job_id
+        WHERE e.department_id = v_department_id
+    )
+    LOOP
+        IF v_i.salary * (1 + v_procent / 100) <= v_i.max_salary THEN
+
+            UPDATE employees
+            SET salary = v_i.salary * (1 + v_procent / 100)
+            WHERE employee_id = v_i.employee_id;
+
+            DBMS_OUTPUT.PUT_LINE(
+                'Zaktualizowano pracownika: ' || v_i.employee_id
+            );
+
+        ELSE
+            DBMS_OUTPUT.PUT_LINE(
+                'Nie można podwyższyć pensji pracownika: ' || v_i.employee_id
+            );
+        END IF;
+    END LOOP;
+
+    COMMIT;
+
+EXCEPTION
+    WHEN OTHERS THEN
+        DBMS_OUTPUT.PUT_LINE('Błąd (' || SQLCODE || '): ' || SQLERRM);
+        ROLLBACK;
+END;
+/
