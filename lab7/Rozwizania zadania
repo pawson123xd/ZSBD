@@ -1,0 +1,151 @@
+CREATE OR REPLACE FUNCTION podaj_nazwe_pracy (
+    W_job_id IN jobs.job_id%TYPE
+) RETURN jobs.job_title%TYPE
+IS
+    V_job_title jobs.job_title%TYPE;
+begin
+    select job_title
+    into V_job_title
+    from jobs
+    where job_id =W_job_id;
+    
+    RETURN V_job_title;
+EXCEPTION
+    WHEN NO_DATA_FOUND THEN
+        RAISE_APPLICATION_ERROR(-20001, 'Praca o podanym ID (' || W_job_id || ') nie istnieje.');
+END;
+/
+CREATE OR REPLACE FUNCTION rozliczenie (
+    W_employee_id IN employees.employee_id%TYPE
+)
+RETURN NUMBER
+IS
+    V_job_salary_year NUMBER;
+BEGIN
+    SELECT salary * commission_pct
+    INTO V_job_salary_year
+    FROM employees
+    WHERE employee_id = W_employee_id;
+
+    RETURN V_job_salary_year;
+
+EXCEPTION
+    WHEN NO_DATA_FOUND THEN
+        RAISE_APPLICATION_ERROR(
+            -20001,
+            'Pracownik o podanym ID (' || W_employee_id || ') nie istnieje.'
+        );
+END;
+/
+CREATE OR REPLACE FUNCTION numer_kierunkowy (
+    p_telefon IN VARCHAR2
+)
+RETURN VARCHAR2
+IS
+BEGIN
+    RETURN '(' || SUBSTR(p_telefon, 1, 3) || ')' ||
+           SUBSTR(p_telefon, 4);
+
+END;
+/
+CREATE OR REPLACE FUNCTION zmien_litery (
+    p_tekst IN VARCHAR2
+)
+RETURN VARCHAR2
+IS
+BEGIN
+    RETURN UPPER(SUBSTR(p_tekst, 1, 1)) ||
+           LOWER(SUBSTR(p_tekst, 2, LENGTH(p_tekst) - 2)) ||
+           UPPER(SUBSTR(p_tekst, -1));
+END;
+/
+CREATE OR REPLACE FUNCTION pesel_data (
+    p_pesel IN VARCHAR2
+)
+RETURN DATE
+IS
+    v_rok VARCHAR2(4);
+    v_miesiac NUMBER;
+    v_dzien VARCHAR2(2);
+BEGIN
+    v_miesiac := TO_NUMBER(SUBSTR(p_pesel, 3, 2));
+
+    IF v_miesiac BETWEEN 1 AND 12 THEN
+        v_rok := '19' || SUBSTR(p_pesel, 1, 2);
+
+    ELSIF v_miesiac BETWEEN 21 AND 32 THEN
+        v_rok := '20' || SUBSTR(p_pesel, 1, 2);
+        v_miesiac := v_miesiac - 20;
+
+    ELSIF v_miesiac BETWEEN 41 AND 52 THEN
+        v_rok := '21' || SUBSTR(p_pesel, 1, 2);
+        v_miesiac := v_miesiac - 40;
+
+    ELSIF v_miesiac BETWEEN 61 AND 72 THEN
+        v_rok := '22' || SUBSTR(p_pesel, 1, 2);
+        v_miesiac := v_miesiac - 60;
+
+    ELSIF v_miesiac BETWEEN 81 AND 92 THEN
+        v_rok := '18' || SUBSTR(p_pesel, 1, 2);
+        v_miesiac := v_miesiac - 80;
+
+    ELSE
+        RAISE_APPLICATION_ERROR(-20001, 'Nieprawidłowy miesiąc PESEL');
+    END IF;
+
+    v_dzien := SUBSTR(p_pesel, 5, 2);
+
+    RETURN TO_DATE(
+        v_rok || LPAD(v_miesiac, 2, '0') || v_dzien,
+        'YYYYMMDD'
+    );
+END;
+/
+
+CREATE OR REPLACE FUNCTION kraj (
+    p_kraj IN countries.country_name%TYPE
+) RETURN VARCHAR2
+IS
+    v_liczba_pracownikow NUMBER;
+    v_liczba_departamentow NUMBER;
+    v_liczba_krajow NUMBER;
+BEGIN
+    SELECT COUNT(*)
+    INTO v_liczba_krajow
+    FROM countries
+    WHERE country_name = p_kraj;
+
+    IF v_liczba_krajow = 0 THEN
+        RAISE_APPLICATION_ERROR(-20001, 'Podany kraj nie istnieje.');
+    END IF;
+    SELECT COUNT(*)
+    INTO v_liczba_pracownikow
+    FROM employees e
+    JOIN departments d ON e.department_id = d.department_id
+    JOIN locations l ON d.location_id = l.location_id
+    JOIN countries c ON l.country_id = c.country_id
+    WHERE c.country_name = p_kraj;
+    SELECT COUNT(*)
+    INTO v_liczba_departamentow
+    FROM departments d
+    JOIN locations l ON d.location_id = l.location_id
+    JOIN countries c ON l.country_id = c.country_id
+    WHERE c.country_name = p_kraj;
+
+    RETURN 'Pracownicy: ' || v_liczba_pracownikow ||
+           ', Departamenty: ' || v_liczba_departamentow;
+END;
+/
+CREATE OR REPLACE FUNCTION identyfikator_dostepu (
+    p_nazwisko IN VARCHAR2,
+    p_telefon  IN VARCHAR2,
+    p_imie     IN VARCHAR2
+)
+RETURN VARCHAR2
+IS
+BEGIN
+    RETURN UPPER(SUBSTR(p_nazwisko, 1, 3)) ||
+           SUBSTR(p_telefon, -4) ||
+           UPPER(SUBSTR(p_imie, 1, 1));
+END;
+/
