@@ -1,0 +1,209 @@
+SET SERVEROUTPUT ON;
+
+DECLARE
+   numer_max departments.department_id%type;
+   nowego_departamentu departments.department_name%type := 'EDUCATION';
+BEGIN
+    select Max(d.department_id)
+    INTO  numer_max 
+    from departments d;
+    insert into departments(department_id,department_name,manager_id,location_id) values(numer_max+10,nowego_departamentu,1,1000);
+END;
+
+SET SERVEROUTPUT ON;
+
+DECLARE
+   numer_max departments.department_id%type;
+   nowego_departamentu departments.department_name%type := 'EDUCATION';
+BEGIN
+    select Max(d.department_id)
+    INTO  numer_max 
+    from departments d;
+    insert into departments(department_id,department_name,manager_id,location_id) values(numer_max+10,nowego_departamentu,1,1000);
+    update departments set location_id =1000 where department_id=numer_max+10;
+END;
+
+CREATE TABLE nowa (
+    liczba VARCHAR2(10)
+);
+SET SERVEROUTPUT ON;
+
+BEGIN
+    for i in 1..10 loop
+        IF i NOT IN (4, 6) THEN
+        insert into nowa(liczba) values(i);
+        end if;
+    END loop;
+END;
+
+
+SET SERVEROUTPUT ON;
+DECLARE
+    v_kraj countries%ROWTYPE;
+BEGIN
+    SELECT *
+    INTO v_kraj
+    FROM countries
+    WHERE country_id = 'CA';
+    DBMS_OUTPUT.PUT_LINE('Nazwa kraju:'|| v_kraj.country_name);
+    DBMS_OUTPUT.PUT_LINE('region_id:' || v_kraj.region_id);
+END;
+
+SET SERVEROUTPUT ON;
+DECLARE
+    v_jobs jobs%ROWTYPE;
+    v_licznik NUMBER := 0;
+BEGIN
+    UPDATE jobs
+    SET min_salary = min_salary * 1.05
+    WHERE job_title LIKE '%Manager%';
+    v_licznik := v_licznik + SQL%ROWCOUNT;
+    DBMS_OUTPUT.PUT_LINE('Liczba zaktualizowanych rekordów: ' || v_licznik);
+    ROLLBACK;
+    DBMS_OUTPUT.PUT_LINE('Zmiany zostały cofnięte.');
+END;
+
+SET SERVEROUTPUT ON;
+
+DECLARE
+    v_jobs jobs%ROWTYPE;
+
+BEGIN
+    SELECT *
+    INTO v_jobs
+    FROM jobs
+    WHERE max_salary = (
+        SELECT MAX(max_salary)
+        FROM jobs
+    );
+
+    DBMS_OUTPUT.PUT_LINE('ID stanowiska: ' || v_jobs.job_id);
+    DBMS_OUTPUT.PUT_LINE('Nazwa stanowiska: ' || v_jobs.job_title);
+    DBMS_OUTPUT.PUT_LINE('Minimalna pensja: ' || v_jobs.min_salary);
+    DBMS_OUTPUT.PUT_LINE('Maksymalna pensja: ' || v_jobs.max_salary);
+
+END;
+
+SET SERVEROUTPUT ON;
+
+DECLARE
+    CURSOR c_country(p_region_id NUMBER) IS
+        SELECT
+            c.country_name,
+            (
+                SELECT COUNT(*)
+                FROM employees e
+                INNER JOIN departments d
+                    ON e.department_id = d.department_id
+                INNER JOIN locations l
+                    ON d.location_id = l.location_id
+                WHERE l.country_id = c.country_id
+            ) AS liczba_pracownikow
+        FROM countries c
+        WHERE c.region_id = p_region_id;
+
+BEGIN
+    FOR v_country IN c_country(1)
+    LOOP
+        DBMS_OUTPUT.PUT_LINE(
+            v_country.country_name || ' - ' ||
+            v_country.liczba_pracownikow || ' pracowników'
+        );
+    END LOOP;
+END;
+/
+
+SET SERVEROUTPUT ON;
+
+DECLARE
+    CURSOR c_employees IS
+        SELECT salary, last_name
+        FROM employees
+        WHERE department_id = 50;
+
+BEGIN
+    FOR v_employee IN c_employees
+    LOOP
+        IF v_employee.salary > 3100 THEN
+            DBMS_OUTPUT.PUT_LINE(
+                v_employee.last_name || ' - nie dawać podwyżki'
+            );
+        ELSE
+            DBMS_OUTPUT.PUT_LINE(
+                v_employee.last_name || ' - dać podwyżkę'
+            );
+        END IF;
+    END LOOP;
+END;
+/
+
+SET SERVEROUTPUT ON;
+
+DECLARE
+    CURSOR c_employees(p_salary_min NUMBER, p_salary_max NUMBER, p_name VARCHAR2) IS
+        SELECT employee_id, first_name, last_name, salary
+        FROM employees
+        WHERE salary BETWEEN p_salary_min AND p_salary_max AND (first_name LIKE '%' || LOWER(p_name) or first_name LIKE '%' || UPPER(p_name));
+BEGIN
+   FOR v_employee IN c_employees(1000, 5000,'a')
+    LOOP
+        DBMS_OUTPUT.PUT_LINE(
+            v_employee.employee_id || ' - ' ||
+            v_employee.first_name || ' ' ||
+            v_employee.last_name || ' - ' ||
+            v_employee.salary
+        );
+    END LOOP;
+    FOR v_employee IN c_employees(5000, 20000,'u')
+    LOOP
+        DBMS_OUTPUT.PUT_LINE(
+            v_employee.employee_id || ' - ' ||
+            v_employee.first_name || ' ' ||
+            v_employee.last_name || ' - ' ||
+            v_employee.salary
+        );
+    END LOOP;
+END;
+/
+
+
+CREATE TABLE STATYSTYKI_MENEDZEROW (
+    manager_id NUMBER PRIMARY KEY,
+    COUNT_employee_id NUMBER,
+    difference_salary NUMBER
+);
+SET SERVEROUTPUT ON;
+
+BEGIN
+    FOR v_manager IN (
+        SELECT
+            e.manager_id,
+            COUNT(e.employee_id) AS liczba_pracownikow,
+            MAX(e.salary) - MIN(e.salary) AS roznica
+        FROM employees e
+        WHERE e.manager_id IS NOT NULL
+        GROUP BY e.manager_id
+    )
+    LOOP
+        DBMS_OUTPUT.PUT_LINE(
+            'Manager ID: ' || v_manager.manager_id ||
+            ' - Number of employees: ' ||
+            v_manager.liczba_pracownikow ||
+            ' - Różnica zarobków: ' || v_manager.roznica
+        );
+
+        INSERT INTO STATYSTYKI_MENEDZEROW (
+            manager_id,
+            COUNT_employee_id,
+            difference_salary
+        )
+        VALUES (
+            v_manager.manager_id,
+            v_manager.liczba_pracownikow,
+            v_manager.roznica
+        );
+    END LOOP;
+
+    COMMIT;
+END;
+/
