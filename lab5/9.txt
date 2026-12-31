@@ -1,0 +1,28 @@
+SET SERVEROUTPUT ON;
+
+DECLARE
+    CURSOR c_employees(p_salary_min NUMBER, p_salary_max NUMBER, p_name VARCHAR2) IS
+        SELECT employee_id, first_name, last_name, salary
+        FROM employees
+        WHERE salary BETWEEN p_salary_min AND p_salary_max AND (first_name LIKE '%' || LOWER(p_name) or first_name LIKE '%' || UPPER(p_name));
+BEGIN
+   FOR v_employee IN c_employees(1000, 5000,'a')
+    LOOP
+        DBMS_OUTPUT.PUT_LINE(
+            v_employee.employee_id || ' - ' ||
+            v_employee.first_name || ' ' ||
+            v_employee.last_name || ' - ' ||
+            v_employee.salary
+        );
+    END LOOP;
+    FOR v_employee IN c_employees(5000, 20000,'u')
+    LOOP
+        DBMS_OUTPUT.PUT_LINE(
+            v_employee.employee_id || ' - ' ||
+            v_employee.first_name || ' ' ||
+            v_employee.last_name || ' - ' ||
+            v_employee.salary
+        );
+    END LOOP;
+END;
+/
