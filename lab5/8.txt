@@ -1,0 +1,24 @@
+
+SET SERVEROUTPUT ON;
+
+DECLARE
+    CURSOR c_employees IS
+        SELECT salary, last_name
+        FROM employees
+        WHERE department_id = 50;
+
+BEGIN
+    FOR v_employee IN c_employees
+    LOOP
+        IF v_employee.salary > 3100 THEN
+            DBMS_OUTPUT.PUT_LINE(
+                v_employee.last_name || ' - nie dawać podwyżki'
+            );
+        ELSE
+            DBMS_OUTPUT.PUT_LINE(
+                v_employee.last_name || ' - dać podwyżkę'
+            );
+        END IF;
+    END LOOP;
+END;
+/
