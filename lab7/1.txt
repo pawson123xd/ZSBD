@@ -1,0 +1,39 @@
+CREATE OR REPLACE FUNCTION podaj_nazwe_pracy (
+    W_job_id IN jobs.job_id%TYPE
+) RETURN jobs.job_title%TYPE
+IS
+    V_job_title jobs.job_title%TYPE;
+begin
+    select job_title
+    into V_job_title
+    from jobs
+    where job_id =W_job_id;
+    
+    RETURN V_job_title;
+EXCEPTION
+    WHEN NO_DATA_FOUND THEN
+        RAISE_APPLICATION_ERROR(-20001, 'Praca o podanym ID (' || W_job_id || ') nie istnieje.');
+END;
+/
+CREATE OR REPLACE FUNCTION rozliczenie (
+    W_employee_id IN employees.employee_id%TYPE
+)
+RETURN NUMBER
+IS
+    V_job_salary_year NUMBER;
+BEGIN
+    SELECT salary * commission_pct
+    INTO V_job_salary_year
+    FROM employees
+    WHERE employee_id = W_employee_id;
+
+    RETURN V_job_salary_year;
+
+EXCEPTION
+    WHEN NO_DATA_FOUND THEN
+        RAISE_APPLICATION_ERROR(
+            -20001,
+            'Pracownik o podanym ID (' || W_employee_id || ') nie istnieje.'
+        );
+END;
+/
