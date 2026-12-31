@@ -1,0 +1,21 @@
+
+SET SERVEROUTPUT ON;
+
+DECLARE
+    v_jobs jobs%ROWTYPE;
+
+BEGIN
+    SELECT *
+    INTO v_jobs
+    FROM jobs
+    WHERE max_salary = (
+        SELECT MAX(max_salary)
+        FROM jobs
+    );
+
+    DBMS_OUTPUT.PUT_LINE('ID stanowiska: ' || v_jobs.job_id);
+    DBMS_OUTPUT.PUT_LINE('Nazwa stanowiska: ' || v_jobs.job_title);
+    DBMS_OUTPUT.PUT_LINE('Minimalna pensja: ' || v_jobs.min_salary);
+    DBMS_OUTPUT.PUT_LINE('Maksymalna pensja: ' || v_jobs.max_salary);
+
+END;
