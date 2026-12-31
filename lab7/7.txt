@@ -1,0 +1,13 @@
+CREATE OR REPLACE FUNCTION identyfikator_dostepu (
+    p_nazwisko IN VARCHAR2,
+    p_telefon  IN VARCHAR2,
+    p_imie     IN VARCHAR2
+)
+RETURN VARCHAR2
+IS
+BEGIN
+    RETURN UPPER(SUBSTR(p_nazwisko, 1, 3)) ||
+           SUBSTR(p_telefon, -4) ||
+           UPPER(SUBSTR(p_imie, 1, 1));
+END;
+/
