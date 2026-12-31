@@ -1,0 +1,13 @@
+SET SERVEROUTPUT ON;
+DECLARE
+    v_jobs jobs%ROWTYPE;
+    v_licznik NUMBER := 0;
+BEGIN
+    UPDATE jobs
+    SET min_salary = min_salary * 1.05
+    WHERE job_title LIKE '%Manager%';
+    v_licznik := v_licznik + SQL%ROWCOUNT;
+    DBMS_OUTPUT.PUT_LINE('Liczba zaktualizowanych rekordów: ' || v_licznik);
+    ROLLBACK;
+    DBMS_OUTPUT.PUT_LINE('Zmiany zostały cofnięte.');
+END;
